@@ -27,6 +27,44 @@ document.addEventListener("DOMContentLoaded", () => {
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
         `;
 
+        // Add participants section (pretty list with badges)
+        const participantsHeader = document.createElement("p");
+        participantsHeader.innerHTML = `<strong>Participants (${details.participants.length}):</strong>`;
+        activityCard.appendChild(participantsHeader);
+
+        const participantsList = document.createElement("ul");
+        participantsList.className = "participants-list";
+
+        if (!details.participants || details.participants.length === 0) {
+          const li = document.createElement("li");
+          li.className = "empty";
+          li.textContent = "No participants yet";
+          participantsList.appendChild(li);
+        } else {
+          details.participants.forEach((email) => {
+            const li = document.createElement("li");
+
+            // Create initials badge (from email local part)
+            const local = String(email).split("@")[0] || "";
+            const parts = local.split(/[\._\-]+/).filter(Boolean);
+            const initials = (parts.length === 0 ? local : parts.slice(0,2).map(p => p[0])).join("").toUpperCase().slice(0,2);
+
+            const badge = document.createElement("span");
+            badge.className = "participant-badge";
+            badge.textContent = initials || "?";
+
+            const emailSpan = document.createElement("span");
+            emailSpan.className = "participant-email";
+            emailSpan.textContent = email;
+
+            li.appendChild(badge);
+            li.appendChild(emailSpan);
+            participantsList.appendChild(li);
+          });
+        }
+
+        activityCard.appendChild(participantsList);
+
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
